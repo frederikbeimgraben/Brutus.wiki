@@ -127,11 +127,63 @@ I first implemented the Caesar code breaking as it is fairly trivial. I first se
 There is another method for alphabets where the space is ignored only using letter frequencies and a word lookup table.
 
 # 4 - GUI
+
+## First Iteration
 I soon decided I wanted a graphical user interface so that this project could become actually useful.
 My plans include adding more useful algorithms like AES or maybe even RSA signing.
 
 The GUI was created in GTK3+ using [Glade](https://github.com/GNOME/glade). The UI-File is located in [`ui/main.ui`](https://github.com/frederikbeimgraben/Brutus/ui/main.ui).
 
 The first iteration had a shared input entry, an alphabet selector and supported both Vigenére code and Caesar:
+On the right messages can be written and the left shows the corresponding bytes.
 ![First UI](https://github.com/frederikbeimgraben/Brutus/blob/fe8441364f462d440d8e3071e073aefeed4b889a/img/UI_1.png)
 
+## Redesign => Enigma
+
+# 5 - Enigma
+The enigma cipher follows the same design principle as the other two algorithms and can handle any iterable supported by the chosen rotor.
+It was first implemented without a plug-board since I haven´t yet found a good way to add it to the GUI.
+
+Planned features include:
+- Reflector Rotor
+- Turnover Stepping / Irregular Stepping
+- Support for the `with`-Syntax
+
+The Rotors are represented by the class `EnigmaRotor(Iterable[S])`:
+
+```python
+class EnigmaRotor(Iterable[S]):
+    alphabet: A
+    position: int
+    init_mapping: List[S]
+```
+
+It has three dynamic properties:
+
+- `mapping_list -> List[S]`
+  - Return the initial mapping shifted by `self.position`
+- `mapping -> Dict[S, S]`
+  - Create a dictionary with every letter in the alphabet pointing to it´s encrypted counterpart.
+- `reverse_mapping -> Dict[S, S]`
+  - Inversed Mapping [FIXME: reverse -> inverse]
+
+Currently the encryption is implemented like this:
+```python
+    ...
+    return (
+        rotor_c(
+            rotor_b(
+                rotor_a(
+                    symbol
+                )
+            )
+        )
+        for symbol, *_ in zip(
+            text, 
+            rotor_a, 
+            rotor_b, 
+            rotor_c
+        )
+    )
+```
+The rotor implements the `__iter__` method so that with each iteration step it turns by one character and the `__call__` method returns the encryption of a symbol in the current state. This allows for the simple code above.
