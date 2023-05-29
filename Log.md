@@ -1,6 +1,7 @@
 This is a log where I keep all steps of this Project.
 
 ## Phase 1 - Basic Algorithms:
+### Caesar
 > [d9cfef4](https://github.com/frederikbeimgraben/Brutus/commit/d9cfef4ad737ed058456983c6f0c6609cb327dc4)
 
 At first I developed the encryption Algorithms from scratch. They were added to the file `encrypt.py`. I created abstract types for symbols, keys and alphabets to get consistent typing and keep an overview of what a function supports.
@@ -61,3 +62,37 @@ def caesar_encrypt_str(text: str, key: int, table: A) -> str:
 ```
 
 I also added a file I created as a seperate project for later usage ([`parallel_stream.py`](https://github.com/frederikbeimgraben/PythonStuff/blob/main/parallelize_func_for_stream.py))
+
+### Vigenere
+> [7b25d5](https://github.com/frederikbeimgraben/Brutus/commit/7b25d54b03672e9efa2f187a60634896db86a08d) -> [b0563b](https://github.com/frederikbeimgraben/Brutus/commit/b0563b9fc5bc05fa263e569cface33148a71ec87)
+The Vigenère cipher also uses the `shift_symbol` function. It uses the `hash_sequence` function to look up the shift for a character.
+
+```python
+def vigenere_shift_sequence(
+        text: T,
+        key: KS,
+        reverse: bool=False,
+        table: Optional[A]=None,
+        assert_len=False) -> Generator[S, None, None]:
+    ...
+    
+    if table is None:
+        raise ValueError("The alphabet must be specified.")
+
+    
+    return (
+        shift_symbol(
+            symbol,
+            (                                                         # Get Key
+                (
+                    hash_sequence(skey, table)
+                    if not isinstance(skey := key[i % len(key)], int) # I am using the `walrus` notation to use the key in two loacations
+                    else skey
+                )
+                * (-1 if reverse else 1)                              # Invert if reversed
+            ),
+            table
+        ) for i, symbol in enumerate(text)
+    )
+```
+
