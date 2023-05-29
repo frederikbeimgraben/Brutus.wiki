@@ -187,3 +187,13 @@ Currently the encryption is implemented like this:
     )
 ```
 The rotor implements the `__iter__` method so that with each iteration step it turns by one character and the `__call__` method returns the encryption of a symbol in the current state. This allows for the simple code above.
+
+In later versions the Rotor is wrapped even further:
+```python
+    ...
+    with EnigmaContext(text, rotors, offsets) as ctx:
+        return (
+            apply(s, r, inverted=inverted)
+            for s, (*r,) in ctx
+        )
+```
