@@ -21,7 +21,7 @@ KS = KeyStr | str
 K = int
 ```
 
-A single character is handled by `shift_symbol(symbol: S, shift: int, table: A) -> S` for the caesar code.
+A single character is handled by `shift_symbol(symbol: S, shift: int, table: A) -> S` for the Caesar code.
 The functions were built to support handling any `Iterable[S]` of data so that either a normal string, (with `S = T = str`) a byte stream (with `S = T = bytes`) or a `List` or a `Generator` of symbols could be handled.
 This way the functions would even be viable for asynchronous operation.
 
@@ -96,14 +96,14 @@ def vigenere_shift_sequence(
     )
 ```
 
-These function were also wrapped as with the caesar code.
+These function were also wrapped as with the Caesar code.
 
 # 2 - File Operations
 As mentioned before the functions were built so that they support any stream of data. This was used to allow for encryption of any (ASCII or binary) file.
 I built a command line tool to use it: ([`encrypt_file.py` - Wiki](https://github.com/frederikbeimgraben/Brutus/wiki/Encrypt-File-CLI-Tool))
 
 # 3 - Basic Code Breaking
-I first implemented the caesar code breaking as it is fairly trivial. I first search for the most probable space character in the encrypted alphabet by using typical letter frequencies as well as word lengths. I then sort by standard deviation `∑[Δ²]` and return the shifts ordered by probability:
+I first implemented the Caesar code breaking as it is fairly trivial. I first search for the most probable space character in the encrypted alphabet by using typical letter frequencies as well as word lengths. I then sort by standard deviation `∑[Δ²]` and return the shifts ordered by probability:
 
 ```python
     # Get the shifts (distance from space in alphabet)
@@ -125,4 +125,13 @@ I first implemented the caesar code breaking as it is fairly trivial. I first se
 ```
 
 There is another method for alphabets where the space is ignored only using letter frequencies and a word lookup table.
+
+# 4 - GUI
+I soon decided I wanted a graphical user interface so that this project could become actually useful.
+My plans include adding more useful algorithms like AES or maybe even RSA signing.
+
+The GUI was created in GTK3+ using [Glade](https://github.com/GNOME/glade). The UI-File is located in [`ui/main.ui`](https://github.com/frederikbeimgraben/Brutus/ui/main.ui).
+
+The first iteration had a shared input entry, an alphabet selector and supported both Vigenére code and Caesar:
+![First UI](https://github.com/frederikbeimgraben/Brutus/blob/fe8441364f462d440d8e3071e073aefeed4b889a/img/UI_1.png)
 
