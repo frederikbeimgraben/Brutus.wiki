@@ -193,7 +193,11 @@ In later versions the rotor is wrapped even further:
     ...
     with EnigmaContext(text, rotors, offsets) as ctx:
         return (
-            enigma_apply_recursive(s, r, inverted=inverted)
-            for s, r in ctx
+            enigma_apply_recursive(
+                symbol,
+                rotors, 
+                inverted=inverted
+            )
+            for symbol, rotors in ctx
         )
 ```
