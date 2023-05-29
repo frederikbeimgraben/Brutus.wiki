@@ -1,6 +1,6 @@
 This is a log where I keep all steps of this Project.
 
-## Phase 1 - Basic Algorithms:
+## 1 - Basic Algorithms:
 ### Caesar
 > [d9cfef4](https://github.com/frederikbeimgraben/Brutus/commit/d9cfef4ad737ed058456983c6f0c6609cb327dc4)
 
@@ -63,7 +63,7 @@ def caesar_encrypt_str(text: str, key: int, table: A) -> str:
 
 I also added a file I created as a seperate project for later usage ([`parallel_stream.py`](https://github.com/frederikbeimgraben/PythonStuff/blob/main/parallelize_func_for_stream.py))
 
-### Vigenere
+### Vigenère
 > [7b25d5](https://github.com/frederikbeimgraben/Brutus/commit/7b25d54b03672e9efa2f187a60634896db86a08d) -> [b0563b](https://github.com/frederikbeimgraben/Brutus/commit/b0563b9fc5bc05fa263e569cface33148a71ec87)
 The Vigenère cipher also uses the `shift_symbol` function. It uses the `hash_sequence` function to look up the shift for a character.
 
@@ -97,3 +97,32 @@ def vigenere_shift_sequence(
 ```
 
 These function were also wrapped as with the caesar code.
+
+## 2 - File Operations
+As mentioned before the functions were built so that they support any stream of data. This was used to allow for encryption of any (ASCII or binary) file.
+I built a command line tool to use it: ([`encrypt_file.py` - Wiki](https://github.com/frederikbeimgraben/Brutus/wiki/Encrypt-File-CLI-Tool))
+
+## 3 - Basic Code Breaking
+I first implemented the caesar code breaking as it is fairly trivial. I first search for the most probable space character in the encrypted alphabet by using typical letter frequencies as well as word lengths. I then sort by standard deviation `∑[Δ²]` and return the shifts ordered by probability:
+
+```python
+    # Get the shifts (distance from space in alphabet)
+    shifts = (
+        (alphabet.index(char) - alphabet.index(' ')) % len(alphabet)
+        for char, _ in sorted(
+            (
+                (
+                    char, 
+                    sum(
+                        (len(word) - freqs['word_len']) ** 2
+                        for word in text.split(char)
+                    )
+                ) for char in alphabet
+            ),
+            key=operator.itemgetter(1)
+        )
+    )
+```
+
+There is another method for alphabets where the space is ignored only using letter frequencies and a word lookup table.
+
