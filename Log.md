@@ -96,3 +96,4 @@ def vigenere_shift_sequence(
     )
 ```
 
+These function were also wrapped as with the caesar code.
